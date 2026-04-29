@@ -1,26 +1,200 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-gold: #d4a574;
+  --color-gold-light: #e8c9a0;
+  --color-gold-dark: #b8865a;
+  --color-cream: #faf5eb;
+  --color-cream-dark: #f0e6d3;
+  --color-navy: #1a1a2e;
+  --color-navy-light: #16213e;
+  --color-navy-mid: #0f3460;
+  --color-emerald: #2d6a4f;
+  --color-emerald-light: #40916c;
+  --color-ruby: #9b2335;
+  --color-ruby-light: #c1374e;
+  --color-sapphire: #3a6ea5;
+  --color-sapphire-light: #4a8bc2;
+  --color-parchment: #f5f0e8;
+  --color-ink: #2c2c2c;
+  --color-ink-light: #555555;
+  --font-display: "Cinzel", serif;
+  --font-body: "Inter", sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  color: #faf5eb;
+  font-family: "Inter", sans-serif;
+  min-height: 100vh;
+}
+
+/* 3D Button styles */
+.btn-3d {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: all 0.2s ease;
+  border: none;
+  cursor: pointer;
+}
+
+.btn-3d::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  transform: translateZ(-8px);
+  filter: brightness(0.6);
+  z-index: -1;
+}
+
+.btn-3d:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(212, 165, 116, 0.3);
+}
+
+.btn-3d:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 8px rgba(212, 165, 116, 0.2);
+}
+
+/* Card with depth */
+.card-3d {
+  background: linear-gradient(145deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(212, 165, 116, 0.15);
+  border-radius: 20px;
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transition: all 0.3s ease;
+}
+
+.card-3d:hover {
+  border-color: rgba(212, 165, 116, 0.3);
+  box-shadow:
+    0 12px 40px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transform: translateY(-2px);
+}
+
+/* Glass panel */
+.glass {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Floating orb decorations */
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: 0.15;
+  pointer-events: none;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(255,255,255,0.02);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(212, 165, 116, 0.3);
+  border-radius: 3px;
+}
+
+/* Advisor glow effects */
+.glow-angel {
+  box-shadow: 0 0 30px rgba(64, 145, 108, 0.2), 0 0 60px rgba(64, 145, 108, 0.1);
+}
+.glow-devil {
+  box-shadow: 0 0 30px rgba(155, 35, 53, 0.2), 0 0 60px rgba(155, 35, 53, 0.1);
+}
+.glow-god {
+  box-shadow: 0 0 30px rgba(212, 165, 116, 0.3), 0 0 60px rgba(212, 165, 116, 0.15);
+}
+
+/* Tab active indicator */
+.tab-active {
+  position: relative;
+}
+.tab-active::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 10%;
+  right: 10%;
+  height: 3px;
+  background: linear-gradient(90deg, #d4a574, #e8c9a0);
+  border-radius: 2px;
+}
+
+/* Advisor avatar rings */
+.avatar-ring {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.avatar-ring::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  padding: 3px;
+  background: conic-gradient(from 0deg, var(--ring-color), transparent, var(--ring-color));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: spin 4s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes pulse-soft {
+  0%, 100% { opacity: 0.15; }
+  50% { opacity: 0.25; }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+.animate-pulse-soft {
+  animation: pulse-soft 4s ease-in-out infinite;
+}
+
+/* Investment category badges */
+.badge-stocks { background: linear-gradient(135deg, #3a6ea5, #4a8bc2); }
+.badge-gold { background: linear-gradient(135deg, #d4a574, #e8c9a0); color: #1a1a2e; }
+.badge-realestate { background: linear-gradient(135deg, #2d6a4f, #40916c); }
+.badge-fd { background: linear-gradient(135deg, #6c4f82, #8b6fa8); }
+.badge-mf { background: linear-gradient(135deg, #c17234, #d4944a); }
+.badge-crypto { background: linear-gradient(135deg, #c1374e, #e04560); }
+
+/* Responsive text */
+@media (max-width: 640px) {
+  .font-display {
+    font-size: 0.9em;
+  }
 }
