@@ -2,6 +2,8 @@
 
 import { useState, useRef, useEffect } from "react";
 import { type UserProfile, type FinanceEntry } from "@/lib/financeData";
+import { loadAIConfig, loadCustomEndpoint } from "@/lib/aiProviders";
+import { buildMessages, buildPortfolioContext, buildProfileContext } from "@/lib/agentPrompts";
 
 interface Props {
   profile: UserProfile;
@@ -109,11 +111,46 @@ export default function Advisors({ profile, entries }: Props) {
   const [input, setInput] = useState("");
   const [isThinking, setIsThinking] = useState(false);
   const [activeAdvisor, setActiveAdvisor] = useState<"angel" | "devil" | "god" | null>(null);
+  const [aiMode, setAiMode] = useState(false);
   const chatEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
+
+  useEffect(() => {
+    const config = loadAIConfig();
+    setAiMode(!!config?.apiKey);
+  }, []);
+
+  const callAI = async (role: "angel" | "devil" | "god", query: string): Promise<string> => {
+    const config = loadAIConfig();
+    if (!config?.apiKey) return getResponse(role, query, profile);
+
+    const portfolioContext = buildPortfolioContext(entries);
+    const profileContext = buildProfileContext(profile);
+    const history = messages.map((m) => ({ role: m.role, content: m.text }));
+    const msgs = buildMessages(role, query, history, portfolioContext, profileContext);
+
+    try {
+      const res = await fetch("/api/advisor", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          providerId: config.providerId,
+          modelId: config.modelId,
+          apiKey: config.apiKey,
+          customEndpoint: config.providerId === "custom" ? loadCustomEndpoint() : undefined,
+          messages: msgs,
+        }),
+      });
+      const data = await res.json();
+      if (data.error) return `[AI Error: ${data.error}]\n\nFalling back to built-in response:\n\n${getResponse(role, query, profile)}`;
+      return data.content;
+    } catch (err) {
+      return `[Connection error: ${err instanceof Error ? err.message : "Unknown"}]\n\nFalling back to built-in response:\n\n${getResponse(role, query, profile)}`;
+    }
+  };
 
   const handleSubmit = async () => {
     if (!input.trim() || isThinking) return;
@@ -125,8 +162,8 @@ export default function Advisors({ profile, entries }: Props) {
     const roles: Array<"angel" | "devil" | "god"> = ["angel", "devil", "god"];
     for (const role of roles) {
       setActiveAdvisor(role);
-      await new Promise((r) => setTimeout(r, 1200 + Math.random() * 800));
-      setMessages((prev) => [...prev, { role, text: getResponse(role, query, profile) }]);
+      const response = await callAI(role, query);
+      setMessages((prev) => [...prev, { role, text: response }]);
     }
     setActiveAdvisor(null);
     setIsThinking(false);
@@ -134,6 +171,14 @@ export default function Advisors({ profile, entries }: Props) {
 
   return (
     <div className="space-y-6">
+      {/* AI mode indicator */}
+      <div className="flex items-center justify-center gap-2">
+        <div className={`w-2 h-2 rounded-full ${aiMode ? "bg-emerald-light animate-pulse" : "bg-cream/20"}`} />
+        <span className="text-xs text-cream/40">
+          {aiMode ? "AI-powered (live)" : "Demo mode — configure AI in settings (gear icon) for real advice"}
+        </span>
+      </div>
+
       {/* Advisor cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {(["angel", "devil", "god"] as const).map((key) => {

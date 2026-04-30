@@ -1,9 +1,100 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://smartmoney.futurelabstudios.com";
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#d4a574" },
+    { media: "(prefers-color-scheme: dark)", color: "#1a1a2e" },
+  ],
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
+};
+
 export const metadata: Metadata = {
-  title: "Smart Money by Futurelab Studios",
-  description: "Your personal finance advisor with AI-powered insights. Craft with Futurelab Studios.",
+  title: {
+    default: "Smart Money — AI-Powered Personal Finance | Futurelab Studios",
+    template: "%s | Smart Money",
+  },
+  description:
+    "The smartest personal finance app for Indian investors. Track investments, insurance, loans & taxes. Get advice from 3 AI advisors — The Optimist, The Critic & The Money God. Bring your own AI API key.",
+  keywords: [
+    "personal finance India",
+    "investment tracker",
+    "AI financial advisor",
+    "mutual funds India",
+    "SIP calculator",
+    "tax planning 80C",
+    "portfolio tracker",
+    "Smart Money",
+    "Futurelab Studios",
+    "NPS",
+    "PPF",
+    "ELSS",
+    "health insurance",
+    "term insurance",
+    "index funds India",
+  ],
+  authors: [{ name: "Futurelab Studios", url: "https://futurelabstudios.com" }],
+  creator: "Futurelab Studios",
+  publisher: "Futurelab Studios",
+  metadataBase: new URL(siteUrl),
+
+  icons: {
+    icon: [
+      { url: "/favicon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/favicon-16.png", sizes: "16x16", type: "image/png" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
+  },
+
+  manifest: "/site.webmanifest",
+
+  openGraph: {
+    type: "website",
+    locale: "en_IN",
+    url: siteUrl,
+    siteName: "Smart Money by Futurelab Studios",
+    title: "Smart Money — AI-Powered Personal Finance for Indian Investors",
+    description:
+      "Track all your investments, insurance & taxes in one place. Get advice from 3 AI advisors who debate your financial decisions — The Optimist champions growth, The Critic stress-tests risk, and The Money God delivers the balanced verdict.",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "Smart Money by Futurelab Studios — AI-powered personal finance dashboard",
+        type: "image/png",
+      },
+    ],
+  },
+
+  twitter: {
+    card: "summary_large_image",
+    title: "Smart Money — AI-Powered Personal Finance",
+    description:
+      "3 AI advisors debate your money decisions. Track investments, insurance, loans & taxes. Built for Indian investors. Bring your own AI API.",
+    images: ["/twitter-card.png"],
+    creator: "@futurelabstudio",
+  },
+
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true },
+  },
+
+  category: "finance",
+
+  other: {
+    "mobile-web-app-capable": "yes",
+    "apple-mobile-web-app-capable": "yes",
+    "apple-mobile-web-app-status-bar-style": "black-translucent",
+    "apple-mobile-web-app-title": "Smart Money",
+  },
 };
 
 export default function RootLayout({
@@ -13,6 +104,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="h-full antialiased">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+      </head>
       <body className="min-h-full flex flex-col relative overflow-x-hidden">
         <div className="orb w-96 h-96 bg-gold top-10 -left-48 animate-pulse-soft" />
         <div className="orb w-80 h-80 bg-emerald bottom-20 -right-40 animate-pulse-soft" style={{ animationDelay: '2s' }} />
@@ -22,8 +117,9 @@ export default function RootLayout({
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex items-center justify-between h-16">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-gold to-gold-dark flex items-center justify-center shadow-lg">
-                  <span className="text-navy font-bold text-lg" style={{ fontFamily: 'Cinzel, serif' }}>S</span>
+                <div className="w-10 h-10 rounded-xl overflow-hidden shadow-lg shadow-gold/20">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/icon.svg" alt="Smart Money" width={40} height={40} className="w-full h-full" />
                 </div>
                 <div>
                   <h1 className="text-lg font-semibold text-cream tracking-wide" style={{ fontFamily: 'Cinzel, serif' }}>
